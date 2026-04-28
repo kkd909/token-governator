@@ -1,0 +1,225 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Token Governance Schema",
+  "description": "Enforcement rules for the Meridian Advisory design token system. Validates tokens against governance rules before they enter the design-to-code pipeline.",
+  "version": "1.0.0",
+
+  "tokenArchitecture": {
+    "description": "Three-tier token hierarchy. Primitives are raw values. Semantic tokens map intent to primitives. Component tokens bind semantic tokens to specific UI contexts.",
+    "tiers": {
+      "primitive": {
+        "description": "Raw values — never used directly in components",
+        "examples": ["color.blue.500", "spacing.4", "radius.2"],
+        "pattern": "^(color|spacing|radius|font|shadow)\\.[a-z]+\\.\\d+$"
+      },
+      "semantic": {
+        "description": "Intent-mapped tokens — what components consume",
+        "examples": ["color.surface.default", "color.text.primary", "spacing.component.md"],
+        "pattern": "^(color|spacing|radius|font|shadow)\\.[a-z]+\\.[a-z]+$"
+      },
+      "component": {
+        "description": "Component-scoped tokens — narrowest scope",
+        "examples": ["button.bg.default", "card.border.radius", "input.text.placeholder"],
+        "pattern": "^[a-z]+\\.[a-z]+\\.[a-z]+$"
+      }
+    }
+  },
+
+  "governanceRules": [
+    {
+      "id": "color-no-hardcoding",
+      "name": "No Hardcoded Colors",
+      "description": "All color values must reference semantic tokens. Hardcoded hex values are never permitted in component or semantic tiers.",
+      "severity": "ERROR",
+      "pattern": "^#[0-9a-fA-F]{3,8}$",
+      "failMessage": "Hardcoded hex value detected. Use a semantic color token instead.",
+      "fixGuidance": "Replace hex with the nearest semantic token: color.text.primary, color.surface.default, color.border.subtle, etc.",
+      "wcagNote": "Token values must maintain WCAG AA contrast ratios. Verified values: text/primary #e5e7eb (14.5:1), text/secondary #9ca3af (5.9:1)"
+    },
+    {
+      "id": "spacing-must-scale",
+      "name": "Spacing on 8px Grid",
+      "description": "All spacing values must be multiples of 8px (or 4px for micro-spacing). Off-grid values create visual inconsistency across components.",
+      "severity": "ERROR",
+      "validMultiples": [4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96],
+      "failMessage": "Spacing value is not on the 8px grid.",
+      "fixGuidance": "Round to nearest 8px multiple. Use 4px only for micro-spacing (icon padding, inline gaps)."
+    },
+    {
+      "id": "semantic-naming",
+      "name": "Semantic Naming Convention",
+      "description": "Token names must describe intent, not appearance. Color names must not encode specific hues.",
+      "severity": "ERROR",
+      "forbiddenPatterns": ["blue", "red", "green", "dark", "light", "big", "small"],
+      "failMessage": "Token name encodes appearance, not intent.",
+      "fixGuidance": "Rename to describe usage: color.status.error (not color.red), color.surface.elevated (not color.dark-bg)"
+    },
+    {
+      "id": "component-token-scope",
+      "name": "Component Token Scope",
+      "description": "Component tokens must not reference primitive tokens directly. They must resolve through semantic tokens.",
+      "severity": "WARNING",
+      "failMessage": "Component token references a primitive directly.",
+      "fixGuidance": "Add a semantic token layer between the primitive and the component token."
+    },
+    {
+      "id": "missing-dark-mode-pair",
+      "name": "Dark Mode Pairing",
+      "description": "Every semantic color token must have a corresponding dark mode value defined.",
+      "severity": "WARNING",
+      "failMessage": "Semantic token is missing its dark mode pair.",
+      "fixGuidance": "Add dark mode value in the themes.dark object using the same token name."
+    }
+  ],
+
+  "tokens": {
+    "primitives": {
+      "color": {
+        "neutral": {
+          "0":   { "value": "#ffffff", "description": "Pure white" },
+          "50":  { "value": "#f8fafc", "description": "Near white" },
+          "100": { "value": "#f1f5f9" },
+          "200": { "value": "#e2e8f0" },
+          "300": { "value": "#cbd5e1" },
+          "400": { "value": "#94a3b8" },
+          "500": { "value": "#64748b" },
+          "600": { "value": "#475569" },
+          "700": { "value": "#334155" },
+          "800": { "value": "#1e293b" },
+          "900": { "value": "#0f172a" },
+          "950": { "value": "#060e1e" }
+        },
+        "blue": {
+          "100": { "value": "#e0f2fe" },
+          "300": { "value": "#7dd3fc" },
+          "500": { "value": "#38bdf8" },
+          "700": { "value": "#0369a1" },
+          "900": { "value": "#0c4a6e" }
+        },
+        "amber": {
+          "300": { "value": "#fcd34d" },
+          "500": { "value": "#f59e0b" },
+          "700": { "value": "#b45309" }
+        },
+        "red": {
+          "300": { "value": "#fca5a5" },
+          "500": { "value": "#ef4444" },
+          "700": { "value": "#b91c1c" }
+        },
+        "green": {
+          "300": { "value": "#86efac" },
+          "500": { "value": "#22c55e" },
+          "700": { "value": "#15803d" }
+        }
+      },
+      "spacing": {
+        "0":  { "value": "0px" },
+        "1":  { "value": "4px" },
+        "2":  { "value": "8px" },
+        "3":  { "value": "12px" },
+        "4":  { "value": "16px" },
+        "5":  { "value": "20px" },
+        "6":  { "value": "24px" },
+        "8":  { "value": "32px" },
+        "10": { "value": "40px" },
+        "12": { "value": "48px" },
+        "16": { "value": "64px" }
+      },
+      "radius": {
+        "none": { "value": "0px" },
+        "sm":   { "value": "3px" },
+        "md":   { "value": "6px" },
+        "lg":   { "value": "8px" },
+        "xl":   { "value": "12px" },
+        "full": { "value": "9999px" }
+      }
+    },
+
+    "semantic": {
+      "color": {
+        "text": {
+          "primary":   { "value": "{color.neutral.100}", "darkValue": "#e5e7eb", "contrast": "14.5:1 AAA" },
+          "secondary": { "value": "{color.neutral.400}", "darkValue": "#9ca3af", "contrast": "5.9:1 AA" },
+          "muted":     { "value": "{color.neutral.500}", "darkValue": "#6b7280", "contrast": "4.5:1 AA large", "note": "12px+ only" },
+          "disabled":  { "value": "{color.neutral.600}", "darkValue": "#4b5563", "note": "Non-text use only" },
+          "inverse":   { "value": "{color.neutral.900}", "darkValue": "#0f172a" }
+        },
+        "surface": {
+          "default":   { "value": "#ffffff", "darkValue": "#16181d" },
+          "raised":    { "value": "{color.neutral.50}", "darkValue": "#1e2028" },
+          "overlay":   { "value": "{color.neutral.100}", "darkValue": "#252830" },
+          "sunken":    { "value": "{color.neutral.200}", "darkValue": "#0d0f14" }
+        },
+        "border": {
+          "default":   { "value": "{color.neutral.200}", "darkValue": "#2e3139" },
+          "subtle":    { "value": "{color.neutral.300}", "darkValue": "#374151" },
+          "strong":    { "value": "{color.neutral.400}", "darkValue": "#4b5563" }
+        },
+        "status": {
+          "error":     { "value": "{color.red.500}",   "darkValue": "#ef4444" },
+          "warning":   { "value": "{color.amber.500}", "darkValue": "#f59e0b" },
+          "success":   { "value": "{color.green.500}", "darkValue": "#22c55e" },
+          "info":      { "value": "{color.blue.500}",  "darkValue": "#38bdf8" }
+        },
+        "accent": {
+          "default":   { "value": "{color.blue.500}",  "darkValue": "#38bdf8" },
+          "subtle":    { "value": "{color.blue.100}",  "darkValue": "rgba(56,189,248,0.12)" }
+        }
+      },
+      "spacing": {
+        "component": {
+          "xs":  { "value": "{spacing.1}" },
+          "sm":  { "value": "{spacing.2}" },
+          "md":  { "value": "{spacing.3}" },
+          "lg":  { "value": "{spacing.4}" },
+          "xl":  { "value": "{spacing.6}" }
+        },
+        "layout": {
+          "sm":  { "value": "{spacing.4}" },
+          "md":  { "value": "{spacing.8}" },
+          "lg":  { "value": "{spacing.12}" },
+          "xl":  { "value": "{spacing.16}" }
+        }
+      }
+    },
+
+    "component": {
+      "button": {
+        "bg":           { "default": "{color.accent.default}", "hover": "{color.blue.700}", "disabled": "{color.border.default}" },
+        "text":         { "default": "{color.text.inverse}", "disabled": "{color.text.muted}" },
+        "border":       { "default": "transparent", "focus": "{color.accent.default}" },
+        "padding":      { "x": "{spacing.component.lg}", "y": "{spacing.component.sm}" },
+        "radius":       "{radius.md}"
+      },
+      "card": {
+        "bg":           "{color.surface.raised}",
+        "border":       "{color.border.default}",
+        "padding":      "{spacing.component.xl}",
+        "radius":       "{radius.lg}",
+        "shadow":       "0 1px 3px rgba(0,0,0,0.08)"
+      },
+      "input": {
+        "bg":           "{color.surface.default}",
+        "border":       { "default": "{color.border.default}", "focus": "{color.accent.default}", "error": "{color.status.error}" },
+        "text":         { "default": "{color.text.primary}", "placeholder": "{color.text.muted}" },
+        "padding":      { "x": "{spacing.component.md}", "y": "{spacing.component.sm}" },
+        "radius":       "{radius.md}"
+      }
+    }
+  },
+
+  "themes": {
+    "light": { "description": "Default light theme", "active": true },
+    "dark":  { "description": "Dark theme — all darkValue fields apply" }
+  },
+
+  "metadata": {
+    "system": "Meridian Advisory Design System",
+    "version": "1.0.0",
+    "maintainer": "kkd909",
+    "lastUpdated": "2026-04-15",
+    "wcagTarget": "AA",
+    "gridUnit": 8,
+    "portfolio": "https://kkd909.github.io/portfolio"
+  }
+}

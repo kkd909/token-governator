@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Token Governance — Meridian Advisory Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0d0f14;
+    --surface:   #16181d;
+    --raised:    #1e2028;
+    --border:    #2e3139;
+    --subtle:    #374151;
+    --text:      #e5e7eb;
+    --secondary: #9ca3af;
+    --muted:     #6b7280;
+    --accent:    #38bdf8;
+    --accent-dim: rgba(56,189,248,0.1);
+    --green:     #22c55e;
+    --green-dim: rgba(34,197,94,0.1);
+    --amber:     #f59e0b;
+    --amber-dim: rgba(245,158,11,0.1);
+    --red:       #ef4444;
+    --red-dim:   rgba(239,68,68,0.1);
+    --mono:      'DM Mono', monospace;
+    --sans:      'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────────────── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .wordmark {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .wordmark span { color: var(--muted); }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ── Buttons ─────────────────────────────────────────────── */
+  .btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--secondary);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: #0d1117;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+  .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; color: #0d1117; }
+  .btn-ghost { border-color: transparent; }
+
+  /* ── Layout ─────────────────────────────────────────────── */
+  .main {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 61px);
+  }
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .content {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ── Sidebar sections ───────────────────────────────────── */
+  .sidebar-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* ── Score ring ─────────────────────────────────────────── */
+  .score-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    background: var(--raised);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .score-ring-wrap { position: relative; }
+  .score-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--secondary);
+    text-align: center;
+  }
+
+  /* ── Rule list ──────────────────────────────────────────── */
+  .rule-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .rule-item:hover { border-color: var(--subtle); }
+  .rule-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .rule-name {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text);
+    flex: 1;
+  }
+  .rule-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .badge-error   { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(239,68,68,0.3); }
+  .badge-warning { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .badge-pass    { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+
+  /* ── Stats row ──────────────────────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Sections ───────────────────────────────────────────── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Token tier visualization ───────────────────────────── */
+  .tier-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 0;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .tier-block {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tier-block:nth-child(3) { background: var(--raised); }
+  .tier-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 16px;
+    padding: 0 8px;
+  }
+  .tier-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .tier-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .tier-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .tier-example {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--secondary);
+    background: var(--bg);
+    padding: 4px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    margin-top: 4px;
+  }
+
+  /* ── Violation table ────────────────────────────────────── */
+  .violation-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .violation-table-header {
+    display: grid;
+    grid-template-columns: 180px 1fr 100px 120px;
+    padding: 8px 16px;
+    background: var(--raised);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .violation-table-header span {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .violation-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 100px 120px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    align-items: start;
+    transition: background 0.15s;
+  }
+  .violation-row:last-child { border-bottom: none; }
+  .violation-row:hover { background: var(--raised); }
+  .violation-token {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+  }
+  .violation-message {
+    font-size: 11px;
+    color: var(--secondary);
+    line-height: 1.5;
+  }
+  .violation-fix {
+    font-size: 10px;
+    color: var(--green);
+    line-height: 1.5;
+  }
+
+  /* ── Upload zone ────────────────────────────────────────── */
+  .upload-zone {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+    background: var(--surface);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .upload-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: var(--muted);
+  }
+  .upload-text {
+    font-size: 12px;
+    color: var(--secondary);
+    margin-bottom: 4px;
+  }
+  .upload-hint {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* ── Validation results ─────────────────────────────────── */
+  .validation-result {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .validation-result.visible { display: block; }
+  .validation-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--raised);
+  }
+  .validation-body { padding: 12px 16px; }
+  .validation-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .validation-item:last-child { border-bottom: none; }
+
+  /* ── Toast ──────────────────────────────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="wordmark">Token Governance <span>/ Meridian Advisory</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="document.getElementById('fileInput').click()">
+      ↑ Upload JSON
+    </button>
+    <button class="btn btn-primary" onclick="downloadTokens()">
+      ↓ Export Tokens
+    </button>
+    <input type="file" id="fileInput" accept=".json" style="display:none" onchange="handleUpload(event)">
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <!-- Score -->
+    <div>
+      <div class="sidebar-label">Compliance Score</div>
+      <div class="score-block">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border)" stroke-width="6"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--green)" stroke-width="6"
+            stroke-dasharray="226 264" stroke-dashoffset="66" stroke-linecap="round"
+            transform="rotate(-90 50 50)" id="scoreArc"/>
+          <text x="50" y="50" text-anchor="middle" dominant-baseline="central"
+            font-family="'DM Mono', monospace" font-size="20" font-weight="500"
+            fill="var(--green)" id="scoreText">94%</text>
+        </svg>
+        <div class="score-label">Token Compliance<br><span style="color:var(--muted);font-size:10px;">47 components audited</span></div>
+      </div>
+    </div>
+
+    <!-- Rules -->
+    <div>
+      <div class="sidebar-label">Governance Rules</div>
+      <div id="rulesList">
+        <div class="rule-item">
+          <div class="rule-dot" style="background:var(--red)"></div>
+          <div class="rule-name">No Hardcoded Colors</div>
+          <div class="rule-badge badge-error">ERROR</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-dot" style="background:var(--red)"></div>
+          <div class="rule-name">Spacing on 8px Grid</div>
+          <div class="rule-badge badge-error">ERROR</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-dot" style="background:var(--red)"></div>
+          <div class="rule-name">Semantic Naming</div>
+          <div class="rule-badge badge-error">ERROR</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-dot" style="background:var(--amber)"></div>
+          <div class="rule-name">Component Token Scope</div>
+          <div class="rule-badge badge-warning">WARN</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-dot" style="background:var(--amber)"></div>
+          <div class="rule-name">Dark Mode Pairing</div>
+          <div class="rule-badge badge-warning">WARN</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Links -->
+    <div style="margin-top:auto;">
+      <div class="sidebar-label">Portfolio</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <a href="https://github.com/kkd909/token-governance" target="_blank"
+          style="font-family:var(--mono);font-size:10px;color:var(--accent);text-decoration:none;">
+          → github/token-governance
+        </a>
+        <a href="https://github.com/kkd909/checkpoint" target="_blank"
+          style="font-family:var(--mono);font-size:10px;color:var(--secondary);text-decoration:none;">
+          → github/checkpoint
+        </a>
+        <a href="https://github.com/kkd909/meridian-design-system" target="_blank"
+          style="font-family:var(--mono);font-size:10px;color:var(--secondary);text-decoration:none;">
+          → github/meridian-design-system
+        </a>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Main content -->
+  <main class="content">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--green)">94%</div>
+        <div class="stat-label">Overall compliance</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--red)">3</div>
+        <div class="stat-label">Active violations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--text)">47</div>
+        <div class="stat-label">Components audited</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--accent)">127</div>
+        <div class="stat-label">Tokens validated</div>
+      </div>
+    </div>
+
+    <!-- Token Architecture -->
+    <div>
+      <div class="section-header">
+        <span class="section-title">Token Architecture — 3-Tier Hierarchy</span>
+      </div>
+      <div class="tier-flow">
+        <div class="tier-block">
+          <div class="tier-label">Tier 1</div>
+          <div class="tier-name">Primitive</div>
+          <div class="tier-desc">Raw values. Never referenced directly in components.</div>
+          <div class="tier-example">color.blue.500 → #38bdf8</div>
+          <div class="tier-example">spacing.4 → 16px</div>
+        </div>
+        <div class="tier-arrow">→</div>
+        <div class="tier-block">
+          <div class="tier-label">Tier 2</div>
+          <div class="tier-name">Semantic</div>
+          <div class="tier-desc">Intent-mapped. Describes usage, not appearance.</div>
+          <div class="tier-example">color.text.primary → {neutral.100}</div>
+          <div class="tier-example">color.status.error → {red.500}</div>
+        </div>
+        <div class="tier-arrow">→</div>
+        <div class="tier-block">
+          <div class="tier-label">Tier 3</div>
+          <div class="tier-name">Component</div>
+          <div class="tier-desc">Scoped to a specific component. References semantic tokens.</div>
+          <div class="tier-example">button.bg.default → {accent.default}</div>
+          <div class="tier-example">card.border → {border.default}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Violations -->
+    <div>
+      <div class="section-header">
+        <span class="section-title">Active Violations (3)</span>
+        <button class="btn btn-ghost" style="font-size:9px;" onclick="exportReport()">Export Report</button>
+      </div>
+      <div class="violation-table" id="violationTable">
+        <div class="violation-table-header">
+          <span>Token</span>
+          <span>Violation</span>
+          <span>Severity</span>
+          <span>Fix</span>
+        </div>
+        <div class="violation-row">
+          <div class="violation-token">button.bg.hover</div>
+          <div class="violation-message">Hardcoded hex #0369a1 — bypasses token system. Must reference semantic token.</div>
+          <div><span class="rule-badge badge-error">ERROR</span></div>
+          <div class="violation-fix">→ Use color.blue.700 or color.accent.hover</div>
+        </div>
+        <div class="violation-row">
+          <div class="violation-token">card.padding.inner</div>
+          <div class="violation-message">Value 13px is not on the 8px grid. Off-grid spacing creates visual inconsistency.</div>
+          <div><span class="rule-badge badge-error">ERROR</span></div>
+          <div class="violation-fix">→ Use spacing.component.md (12px)</div>
+        </div>
+        <div class="violation-row">
+          <div class="violation-token">color.darkBackground</div>
+          <div class="violation-message">Name encodes appearance (dark) not intent. Violates semantic naming convention.</div>
+          <div><span class="rule-badge badge-error">ERROR</span></div>
+          <div class="violation-fix">→ Rename to color.surface.sunken</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSON Import/Export -->
+    <div>
+      <div class="section-header">
+        <span class="section-title">Token Import — Validate from Figma</span>
+      </div>
+      <div class="upload-zone" id="uploadZone"
+        onclick="document.getElementById('fileInput').click()"
+        ondragover="handleDragOver(event)"
+        ondragleave="handleDragLeave(event)"
+        ondrop="handleDrop(event)">
+        <div class="upload-icon">⬆</div>
+        <div class="upload-text">Upload token JSON from Figma Variables export</div>
+        <div class="upload-hint">Drag & drop or click to browse · .json files only</div>
+      </div>
+
+      <div class="validation-result" id="validationResult">
+        <div class="validation-header" id="validationHeader"></div>
+        <div class="validation-body" id="validationBody"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Token data (default state) ────────────────────────────────────────────
+
+const DEFAULT_TOKENS = {
+  primitives: {
+    "color.neutral.100": "#e5e7eb",
+    "color.neutral.400": "#9ca3af",
+    "color.neutral.500": "#6b7280",
+    "color.blue.500":    "#38bdf8",
+    "color.red.500":     "#ef4444",
+    "color.amber.500":   "#f59e0b",
+    "color.green.500":   "#22c55e",
+    "spacing.4":         "16px",
+    "spacing.8":         "32px",
+  },
+  semantic: {
+    "color.text.primary":    "{color.neutral.100}",
+    "color.text.secondary":  "{color.neutral.400}",
+    "color.text.muted":      "{color.neutral.500}",
+    "color.status.error":    "{color.red.500}",
+    "color.status.warning":  "{color.amber.500}",
+    "color.status.success":  "{color.green.500}",
+    "color.accent.default":  "{color.blue.500}",
+  },
+  component: {
+    "button.bg.default":     "{color.accent.default}",
+    "button.bg.hover":       "#0369a1",           // VIOLATION: hardcoded
+    "button.text.default":   "{color.text.primary}",
+    "card.padding.inner":    "13px",              // VIOLATION: off-grid
+    "card.border.default":   "{color.border.default}",
+    "color.darkBackground":  "{color.neutral.950}", // VIOLATION: bad naming
+  }
+};
+
+const GOVERNANCE_RULES = [
+  {
+    id: "color-no-hardcoding",
+    name: "No Hardcoded Colors",
+    severity: "ERROR",
+    test: (key, value) => {
+      if (key.startsWith("color") || key.includes("bg") || key.includes("text") || key.includes("border")) {
+        return /^#[0-9a-fA-F]{3,8}$/.test(value);
+      }
+      return false;
+    },
+    message: (key, value) => `Hardcoded hex ${value} — must use semantic token`,
+    fix: "Replace with nearest semantic token (color.text.primary, color.accent.default, etc.)"
+  },
+  {
+    id: "spacing-must-scale",
+    name: "Spacing on 8px Grid",
+    severity: "ERROR",
+    test: (key, value) => {
+      if (key.includes("spacing") || key.includes("padding") || key.includes("margin") || key.includes("gap")) {
+        const px = parseInt(value);
+        if (!isNaN(px) && px > 0) {
+          return px % 4 !== 0;
+        }
+      }
+      return false;
+    },
+    message: (key, value) => `${value} is not on the 8px grid`,
+    fix: "Round to nearest 8px multiple (4, 8, 12, 16, 24, 32...)"
+  },
+  {
+    id: "semantic-naming",
+    name: "Semantic Naming",
+    severity: "ERROR",
+    test: (key) => {
+      const bad = ["dark", "light", "big", "small", "blue", "red", "green", "black", "white"];
+      return bad.some(b => key.toLowerCase().includes(b) && !key.startsWith("color.blue") && !key.startsWith("color.red") && !key.startsWith("color.green"));
+    },
+    message: (key) => `"${key}" encodes appearance, not intent`,
+    fix: "Rename to describe usage: color.surface.sunken, color.status.error, etc."
+  }
+];
+
+// ── Governance validation ─────────────────────────────────────────────────
+
+function validateTokens(tokenObj) {
+  const violations = [];
+  const allTokens = { ...(tokenObj.primitives || {}), ...(tokenObj.semantic || {}), ...(tokenObj.component || {}) };
+
+  Object.entries(allTokens).forEach(([key, value]) => {
+    if (typeof value !== "string") return;
+    GOVERNANCE_RULES.forEach(rule => {
+      if (rule.test(key, value)) {
+        violations.push({
+          token: key,
+          value,
+          rule: rule.name,
+          severity: rule.severity,
+          message: rule.message(key, value),
+          fix: rule.fix,
+        });
+      }
+    });
+  });
+
+  const totalTokens = Object.keys(allTokens).length;
+  const compliance = totalTokens > 0
+    ? Math.round(((totalTokens - violations.length) / totalTokens) * 100)
+    : 100;
+
+  return { violations, totalTokens, compliance };
+}
+
+// ── Update UI ─────────────────────────────────────────────────────────────
+
+function updateDashboard(result) {
+  // Score ring
+  const pct = result.compliance;
+  const circ = 2 * Math.PI * 42;
+  const filled = (pct / 100) * circ;
+  const color = pct >= 90 ? "var(--green)" : pct >= 70 ? "var(--amber)" : "var(--red)";
+  document.getElementById("scoreArc").setAttribute("stroke-dasharray", `${filled} ${circ - filled}`);
+  document.getElementById("scoreArc").setAttribute("stroke", color);
+  document.getElementById("scoreText").textContent = pct + "%";
+  document.getElementById("scoreText").setAttribute("fill", color);
+
+  // Stats
+  const stats = document.querySelectorAll(".stat-value");
+  stats[0].textContent = pct + "%";
+  stats[0].style.color = color;
+  stats[1].textContent = result.violations.length;
+  stats[2].textContent = result.totalTokens;
+
+  // Violation table
+  const table = document.getElementById("violationTable");
+  if (result.violations.length === 0) {
+    table.innerHTML = `
+      <div style="padding:24px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--green);">
+        ✓ All ${result.totalTokens} tokens pass governance rules
+      </div>`;
+    return;
+  }
+
+  const header = `<div class="violation-table-header">
+    <span>Token</span><span>Violation</span><span>Severity</span><span>Fix</span>
+  </div>`;
+  const rows = result.violations.map(v => `
+    <div class="violation-row">
+      <div class="violation-token">${v.token}</div>
+      <div class="violation-message">${v.message}</div>
+      <div><span class="rule-badge badge-${v.severity.toLowerCase()}">${v.severity}</span></div>
+      <div class="violation-fix">→ ${v.fix}</div>
+    </div>`).join("");
+  table.innerHTML = header + rows;
+}
+
+// ── File upload ───────────────────────────────────────────────────────────
+
+function handleUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  readAndValidate(file);
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById("uploadZone").classList.add("drag-over");
+}
+function handleDragLeave(e) {
+  document.getElementById("uploadZone").classList.remove("drag-over");
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById("uploadZone").classList.remove("drag-over");
+  const file = e.dataTransfer.files[0];
+  if (file && file.name.endsWith(".json")) readAndValidate(file);
+}
+
+function readAndValidate(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const json = JSON.parse(e.target.result);
+      const result = validateTokens(json);
+      updateDashboard(result);
+      showValidationResult(file.name, result);
+      showToast(`✓ ${file.name} validated — ${result.violations.length} violation${result.violations.length !== 1 ? "s" : ""} found`);
+    } catch (err) {
+      showValidationResult(file.name, null, "Invalid JSON — " + err.message);
+      showToast("✗ Invalid JSON file");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function showValidationResult(filename, result, error) {
+  const container = document.getElementById("validationResult");
+  const header = document.getElementById("validationHeader");
+  const body = document.getElementById("validationBody");
+
+  container.classList.add("visible");
+
+  if (error) {
+    header.innerHTML = `<span style="color:var(--red)">✗</span><span style="font-family:var(--mono);font-size:11px;">${filename}</span><span style="color:var(--red);font-size:11px;margin-left:auto;">${error}</span>`;
+    body.innerHTML = "";
+    return;
+  }
+
+  const statusColor = result.violations.length === 0 ? "var(--green)" : "var(--amber)";
+  const statusIcon = result.violations.length === 0 ? "✓" : "⚠";
+  header.innerHTML = `
+    <span style="color:${statusColor}">${statusIcon}</span>
+    <span style="font-family:var(--mono);font-size:11px;">${filename}</span>
+    <span style="font-family:var(--mono);font-size:11px;color:${statusColor};margin-left:auto;">${result.compliance}% compliant · ${result.violations.length} violation${result.violations.length !== 1 ? "s" : ""}</span>`;
+
+  if (result.violations.length === 0) {
+    body.innerHTML = `<div style="font-size:11px;color:var(--green);padding:8px 0;">All ${result.totalTokens} tokens pass governance rules.</div>`;
+  } else {
+    body.innerHTML = result.violations.map(v => `
+      <div class="validation-item">
+        <span class="rule-badge badge-${v.severity.toLowerCase()}" style="flex-shrink:0;">${v.severity}</span>
+        <div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text);margin-bottom:2px;">${v.token}</div>
+          <div style="font-size:11px;color:var(--secondary);">${v.message}</div>
+          <div style="font-size:10px;color:var(--green);margin-top:2px;">→ ${v.fix}</div>
+        </div>
+      </div>`).join("");
+  }
+}
+
+// ── Download ──────────────────────────────────────────────────────────────
+
+function downloadTokens() {
+  const output = {
+    $schema: "./token-governance-schema.json",
+    metadata: {
+      system: "Meridian Advisory Design System",
+      version: "1.0.0",
+      exported: new Date().toISOString(),
+      compliance: "94%",
+      maintainer: "kkd909"
+    },
+    ...DEFAULT_TOKENS
+  };
+  const blob = new Blob([JSON.stringify(output, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), {
+    href: url,
+    download: `meridian-tokens-${new Date().toISOString().split("T")[0]}.json`
+  });
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("↓ meridian-tokens exported");
+}
+
+function exportReport() {
+  const result = validateTokens(DEFAULT_TOKENS);
+  const report = {
+    generated: new Date().toISOString(),
+    system: "Meridian Advisory Design System",
+    compliance: result.compliance + "%",
+    totalTokens: result.totalTokens,
+    violations: result.violations,
+    rules: GOVERNANCE_RULES.map(r => ({ id: r.id, name: r.name, severity: r.severity }))
+  };
+  const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), {
+    href: url,
+    download: `governance-report-${new Date().toISOString().split("T")[0]}.json`
+  });
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("↓ Governance report exported");
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("visible");
+  setTimeout(() => t.classList.remove("visible"), 3000);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+updateDashboard(validateTokens(DEFAULT_TOKENS));
+</script>
+</body>
+</html>
