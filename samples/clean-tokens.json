@@ -1,0 +1,26 @@
+{
+  "description": "Demo payload — governed equivalents of failing-tokens.json",
+  "component": {
+    "button": {
+      "bg": {
+        "default": "{color.accent.default}",
+        "hover": "{color.blue.700}"
+      }
+    },
+    "card": {
+      "padding": {
+        "inner": "{spacing.component.md}"
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "surface": {
+        "sunken": {
+          "value": "{color.neutral.900}",
+          "darkValue": "#0f172a"
+        }
+      }
+    }
+  }
+}

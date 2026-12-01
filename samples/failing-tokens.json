@@ -1,0 +1,29 @@
+{
+  "description": "Demo payload — intentional violations for Token Governator walkthrough",
+  "component": {
+    "button": {
+      "bg": {
+        "default": "{color.accent.default}",
+        "hover": "#0369a1"
+      }
+    },
+    "card": {
+      "padding": {
+        "inner": "13px"
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "darkBackground": {
+        "value": "#0f172a",
+        "note": "Appearance-encoded name — should be color.surface.sunken"
+      }
+    }
+  },
+  "violationsExpected": [
+    "button.bg.hover — hardcoded hex",
+    "card.padding.inner — 13px off 8px grid",
+    "color.darkBackground — appearance naming"
+  ]
+}

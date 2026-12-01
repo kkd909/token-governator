@@ -1,66 +1,98 @@
-# Token Governance — Meridian Advisory Design System
+# Token Governator
 
-Interactive token governance dashboard with JSON import/export. Validates design tokens against a 5-rule governance schema before they enter the design-to-code pipeline.
+**Design-system governance tooling** — validate design tokens against a three-tier schema before they enter the design↔code pipeline.
 
-## Live Demo
+This is **not** Checkpoint. Checkpoint is the Figma plugin (detect → confirm fix → export in-file). Token Governator is the **schema + audit dashboard** that sits on the JSON handoff: import tokens, flag violations with fix guidance, export clean JSON for engineering.
 
-[audit-dashboard.html](https://kkd909.github.io/token-governance/audit-dashboard.html)
+[Live demo](https://kkd909.github.io/token-governator/audit-dashboard.html) · [Portfolio](https://kkd909.github.io/portfolio/) · [Meridian case study](https://kkd909.github.io/portfolio/case-study-meridian.html)
 
-## What This Demonstrates
+---
 
-**Governance at scale** — how to prevent design system chaos as teams grow:
+## What hiring managers should see
 
-| Without Governance | With Governance |
+Built for **design technologist / UX engineer** evaluation: a small, runnable tool that encodes standards as product behavior—not a slide deck about tokens.
+
+| Target pattern | How this repo shows it |
 |---|---|
-| Designer hardcodes `#0369a1` | Schema flags: use `color.accent.hover` |
-| 13px spacing breaks the grid | Rule catches off-grid values before handoff |
-| Token named `color.darkBackground` | Naming rule enforces semantic intent |
-| Violations discovered in code review | Caught at design time via JSON upload |
+| Design systems tooling (Figma ↔ APIs ↔ eng) | JSON import/export + five enforceable rules |
+| Prototypes in real code | Single-file dashboard, no build step—open and click |
+| AI-assisted design org tools | Ready surface for “explain this violation” later; governance stays fail-closed (human applies fixes) |
+| Prompt → UI component mapping | Semantic/component tiers are the contract LLM output should bind to |
+| Enterprise dense UI systems | Same token model used across Meridian / BillingSignalState motion tokens |
 
-## The Token Architecture
+**Not a lead artifact for:** cloud FinOps / cost-optimization roles—use Billing Intelligence there.
+
+---
+
+## Live demo
+
+**Correct URL:** https://kkd909.github.io/token-governator/audit-dashboard.html
+
+Open the dashboard → review compliance score and rules → export tokens. Sample payloads live in [`samples/`](./samples/).
+
+---
+
+## Token architecture
 
 ```
 Primitive → Semantic → Component
 color.blue.500 → color.accent.default → button.bg.default
 ```
 
-Three tiers enforce composition — components never reference primitives directly. This makes theme switching (light/dark, client variants) a single-layer change.
+Components never reference primitives directly. Theme and client variants stay a single-layer change.
 
-## Governance Rules
+## Governance rules
 
 | Rule | Severity | Description |
 |---|---|---|
-| No Hardcoded Colors | ERROR | All colors must reference semantic tokens |
-| Spacing on 8px Grid | ERROR | All spacing must be multiples of 4 or 8px |
-| Semantic Naming | ERROR | Token names must describe intent, not appearance |
-| Component Token Scope | WARNING | Components must resolve through semantic tier |
-| Dark Mode Pairing | WARNING | Every semantic token needs a dark mode value |
+| No Hardcoded Colors | ERROR | Colors must reference semantic tokens |
+| Spacing on 8px Grid | ERROR | Spacing must be on-grid (4/8px multiples) |
+| Semantic Naming | ERROR | Names describe intent, not appearance |
+| Component Token Scope | WARNING | Components resolve through semantic tier |
+| Dark Mode Pairing | WARNING | Semantic colors need a dark pair |
 
-## JSON Import/Export Workflow
+Schema source of truth: [`token-governance-schema.json`](./token-governance-schema.json)
+
+## Workflow
 
 ```
-Designer updates tokens in Figma
-    ↓ Export Variables as JSON
-Upload to governance dashboard
-    ↓ Validates against schema
-Violations flagged with fix guidance
-    ↓ Designer corrects
-Download validated JSON
-    ↓ Engineers import to codebase
+Figma Variables export (JSON)
+        ↓
+Upload / paste into Token Governator
+        ↓
+Validate against schema · violations + fix guidance
+        ↓
+Designer corrects (human in the loop)
+        ↓
+Export clean JSON → engineering / Storybook / CSS variables
 ```
 
-This is the design ↔ code bridge — the most painful handoff in design systems, automated.
+## Related portfolio work
 
-## How This Connects to Other Portfolio Work
+| Artifact | Relationship |
+|---|---|
+| **[Checkpoint](https://kkd909.github.io/portfolio/case-study-plugin.html)** | In-Figma audit + confirm-fix + token export. Companion product; separate codebase. |
+| **[Meridian Design System](https://github.com/kkd909/meridian-design-system)** | Storybook / MatterTable consume governed tokens (e.g. budget thresholds as tokens, not magic numbers). |
+| **BillingSignalState** | Motion tokens (`--duration-calm`, `--duration-signal`) follow the same semantic naming rules. |
 
-- **Checkpoint** — The same governance rules power the Figma plugin's audit engine. Token violations caught here map directly to Checkpoint's `tc-fill-hardcoded` and `tc-typography-raw` rules.
-- **Meridian Design System** — The MatterTable component's budget thresholds (70% amber, 90% red) are token values from this schema, not hardcoded conditionals.
-- **BillingSignalState** — Motion tokens (`--duration-calm: 0ms`, `--duration-signal: 300ms`) follow the same semantic naming convention enforced here.
+---
 
 ## Stack
 
-Vanilla HTML/CSS/JS — no build step, no dependencies. Intentional: governance tooling should be accessible to anyone on the team, not gated behind a Node environment.
+Vanilla HTML/CSS/JS — intentional. Governance tooling should run for designers without a Node toolchain.
 
-## Context
+## Repo layout
 
-Part of the Meridian Advisory case study — [kkd909.github.io/portfolio](https://kkd909.github.io/portfolio)
+```
+audit-dashboard.html          # Interactive auditor (GitHub Pages entry)
+token-governance-schema.json  # Rules + token architecture
+samples/                      # Before/after JSON for demos
+README.md
+```
+
+## Next brush-up (role-aligned)
+
+1. Wire sample import so one click loads a failing payload, then a clean pass.
+2. Surface rule “why it exists” copy next to each violation (standards storytelling for leadership reviews).
+3. Optional: Claude/Cursor-assisted *explanation* of violations—never auto-write tokens without confirm (matches approve-first AI stance).
+4. Optional TS module extracting validators from the schema for unit tests / CI—stronger for Staff UXE / SSOG code-review bar.
